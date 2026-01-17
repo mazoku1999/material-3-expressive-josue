@@ -427,20 +427,26 @@ class _PantallaPosVentaState extends State<PantallaPosVenta>
   }
 
   Widget _construirCategorias(TemaApp tema) {
-    return M3ExpressiveButtonGroup(
-      type: M3EGroupType.connected,
-      size: M3EGroupSize.l,
-      initialIndex: _indiceCategoriaSeleccionada,
-      activeColor: tema.secondary,
-      inactiveColor: tema.surfaceContainerHigh,
-      activeTextColor: tema.onSecondary,
-      inactiveTextColor: tema.onPanelIzquierdo,
-      options: _categorias.map((cat) => M3EOption(label: cat)).toList(),
-      onSelectionChanged: (indices) {
-        if (indices.isNotEmpty) {
-          setState(() => _indiceCategoriaSeleccionada = indices.first);
-        }
-      },
+    return SizedBox(
+      height: 48,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _categorias.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final categoria = _categorias[index];
+          final isSelected = index == _indiceCategoriaSeleccionada;
+          return _ItemCategoria(
+            label: categoria,
+            isSelected: isSelected,
+            tema: tema,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              setState(() => _indiceCategoriaSeleccionada = index);
+            },
+          );
+        },
+      ),
     );
   }
 
@@ -637,6 +643,64 @@ class _PantallaPosVentaState extends State<PantallaPosVenta>
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ItemCategoria extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final TemaApp tema;
+  final VoidCallback onTap;
+
+  const _ItemCategoria({
+    super.key,
+    required this.label,
+    required this.isSelected,
+    required this.tema,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInOut,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+        decoration: ShapeDecoration(
+          color: isSelected ? tema.secondary : tema.surfaceContainerHigh,
+          shape: RoundedPolygonBorder(
+            polygon: MaterialShapes.slanted,
+          ),
+          shadows: isSelected
+              ? [
+                  BoxShadow(
+                    color: tema.secondary.withOpacity(0.4),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  )
+                ]
+              : [],
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: isSelected
+                ? GoogleFonts.bangers(
+                    fontSize: 18,
+                    color: tema.onSecondary,
+                    letterSpacing: 1.2,
+                  )
+                : GoogleFonts.spaceGrotesk(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: tema.onPanelIzquierdo.withOpacity(0.8),
+                  ),
           ),
         ),
       ),
