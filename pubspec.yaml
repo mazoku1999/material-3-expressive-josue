@@ -31,11 +31,25 @@ dependencies:
   button_group_m3e: ^0.3.1
   button_m3e: ^0.1.2
   cupertino_icons: ^1.0.8
+  expressive_refresh: ^0.1.0
+  file_picker: ^8.0.0
+  flex_color_scheme: ^8.4.0
   flutter:
     sdk: flutter
+  flutter_m3shapes: ^1.0.0+2
   google_fonts: ^7.0.2
+  http: ^1.4.0
   icon_button_m3e: ^0.2.1
+  image: ^4.5.4
+  image_picker: ^1.0.7
+  kmeans_dominant_colors: ^0.1.7
+  m3_expressive_shapes:
+    git:
+      url: https://github.com/kekland/m3_expressive_shapes
+  palette_generator: ^0.3.3+7
+  progress_indicator_m3e: ^0.1.1
   slider_m3e: ^0.1.1
+  wave_divider: ^0.0.3
 
 dev_dependencies:
   flutter_lints: ^6.0.0
