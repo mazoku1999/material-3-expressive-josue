@@ -669,37 +669,45 @@ class _ItemCategoria extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-        decoration: ShapeDecoration(
-          color: isSelected ? tema.secondary : tema.surfaceContainerHigh,
-          shape: RoundedPolygonBorder(
-            polygon: MaterialShapes.slanted,
-          ),
-          shadows: isSelected
-              ? [
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.fastOutSlowIn,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        decoration: isSelected
+            ? ShapeDecoration(
+                color: tema.secondary,
+                shape: RoundedPolygonBorder(
+                  polygon: MaterialShapes.slanted,
+                  radius: 12,
+                ),
+                shadows: [
                   BoxShadow(
                     color: tema.secondary.withOpacity(0.4),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
-                  )
-                ]
-              : [],
-        ),
+                  ),
+                ],
+              )
+            : BoxDecoration(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: tema.outline.withOpacity(0.3),
+                  width: 1.5,
+                ),
+              ),
         child: Center(
           child: Text(
             label,
             style: isSelected
                 ? GoogleFonts.bangers(
-                    fontSize: 18,
+                    fontSize: 16,
                     color: tema.onSecondary,
-                    letterSpacing: 1.2,
+                    letterSpacing: 1.0,
                   )
                 : GoogleFonts.spaceGrotesk(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: tema.onPanelIzquierdo.withOpacity(0.8),
+                    color: tema.onPanelIzquierdo.withOpacity(0.7),
                   ),
           ),
         ),
