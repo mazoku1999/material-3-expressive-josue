@@ -427,20 +427,26 @@ class _PantallaPosVentaState extends State<PantallaPosVenta>
   }
 
   Widget _construirCategorias(TemaApp tema) {
-    return M3ExpressiveButtonGroup(
-      type: M3EGroupType.connected,
-      size: M3EGroupSize.l,
-      initialIndex: _indiceCategoriaSeleccionada,
-      activeColor: tema.secondary,
-      inactiveColor: tema.surfaceContainerHigh,
-      activeTextColor: tema.onSecondary,
-      inactiveTextColor: tema.onPanelIzquierdo,
-      options: _categorias.map((cat) => M3EOption(label: cat)).toList(),
-      onSelectionChanged: (indices) {
-        if (indices.isNotEmpty) {
-          setState(() => _indiceCategoriaSeleccionada = indices.first);
-        }
-      },
+    return SizedBox(
+      height: 48,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _categorias.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final categoria = _categorias[index];
+          final isSelected = index == _indiceCategoriaSeleccionada;
+          return _ItemCategoria(
+            label: categoria,
+            isSelected: isSelected,
+            tema: tema,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              setState(() => _indiceCategoriaSeleccionada = index);
+            },
+          );
+        },
+      ),
     );
   }
 
@@ -641,6 +647,110 @@ class _PantallaPosVentaState extends State<PantallaPosVenta>
         ),
       ),
     );
+  }
+}
+
+class _ItemCategoria extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final TemaApp tema;
+  final VoidCallback onTap;
+
+  const _ItemCategoria({
+    super.key,
+    required this.label,
+    required this.isSelected,
+    required this.tema,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: CustomPaint(
+        painter: _CategoryCustomPainter(
+          isSelected: isSelected,
+          color: isSelected ? tema.secondary : tema.outline.withOpacity(0.3),
+          shadowColor: tema.secondary.withOpacity(0.4),
+        ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+          child: Center(
+            child: Text(
+              label,
+              style: isSelected
+                  ? GoogleFonts.bangers(
+                      fontSize: 16,
+                      color: tema.onSecondary,
+                      letterSpacing: 1.0,
+                    )
+                  : GoogleFonts.spaceGrotesk(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: tema.onPanelIzquierdo.withOpacity(0.7),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryCustomPainter extends CustomPainter {
+  final bool isSelected;
+  final Color color;
+  final Color shadowColor;
+
+  _CategoryCustomPainter({
+    required this.isSelected,
+    required this.color,
+    required this.shadowColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = isSelected ? PaintingStyle.fill : PaintingStyle.stroke
+      ..strokeWidth = isSelected ? 0 : 1.5
+      ..strokeCap = StrokeCap.round;
+
+    final path = Path();
+    final double slant = 10.0;
+    final double radius = 8.0;
+
+    // Custom Slanted Shape with rounded corners
+    // Top-Left
+    path.moveTo(slant + radius, 0);
+    // Top-Right
+    path.lineTo(size.width - radius, 0);
+    path.quadraticBezierTo(size.width, 0, size.width - (slant * 0.2), radius);
+    // Bottom-Right
+    path.lineTo(size.width - slant, size.height - radius);
+    path.quadraticBezierTo(
+        size.width - slant, size.height, size.width - slant - radius, size.height);
+    // Bottom-Left
+    path.lineTo(radius, size.height);
+    path.quadraticBezierTo(0, size.height, slant * 0.2, size.height - radius);
+    // Top-Left Close
+    path.lineTo(slant, radius);
+    path.quadraticBezierTo(slant, 0, slant + radius, 0);
+
+    path.close();
+
+    if (isSelected) {
+      canvas.drawShadow(path, shadowColor, 4, true);
+    }
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CategoryCustomPainter oldDelegate) {
+    return oldDelegate.isSelected != isSelected ||
+        oldDelegate.color != color;
   }
 }
 
